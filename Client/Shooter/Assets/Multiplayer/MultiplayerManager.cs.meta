@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f462dc0ecb4c66d4585268212415099d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - _colyseusSettings: {fileID: 11400000, guid: eaaa5abb280d9b94ab42c294a654bdb6, type: 2}
+  - _player: {fileID: 828111392329298566, guid: c8e800f1d5326af4a8aa6205c1f33575, type: 3}
+  - _enemy: {fileID: 6570630194997975617, guid: 1bfb711911e326a4081672cecfbf3cdc, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
