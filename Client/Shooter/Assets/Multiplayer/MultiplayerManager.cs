@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class MultiplayerManager : ColyseusManager<MultiplayerManager> {
-    [field: SerializeField] [SerializeField] public LossCounter _lossCounter { get; private set; }
+    [field: SerializeField][SerializeField] public LossCounter _lossCounter { get; private set; }
 
     [SerializeField] private PlayerCharacter _player;
     [SerializeField] private EnemyController _enemy;
+    [SerializeField] private SpawnZone[] _spawnZones;
 
     private ColyseusRoom<State> _room;
     private Dictionary<string, EnemyController> _enemies = new Dictionary<string, EnemyController>();
+    private int _currentSpawnZone;
 
     protected override void Awake() {
         base.Awake();
@@ -52,24 +54,29 @@ public class MultiplayerManager : ColyseusManager<MultiplayerManager> {
     }
 
     private void CreatePlayer(Player player) {
-        Vector3 playerPosition = new Vector3(player.pX, player.pY, player.pZ);
-        var newPlayer = Instantiate(_player, playerPosition, Quaternion.identity);
+        Vector3 playerPosition = _spawnZones[_currentSpawnZone].GetNewPosition();
+        var newPlayer = Instantiate(_player, playerPosition, _spawnZones[_currentSpawnZone].transform.rotation);
+        PlayerController playerController = newPlayer.GetComponent<PlayerController>();
+        playerController.SetSpawnZone(_spawnZones[_currentSpawnZone]);
+        _currentSpawnZone = (_currentSpawnZone + 1) % _spawnZones.Length;
         player.OnChange += newPlayer.OnChange;
-        _room.OnMessage<string>("Restart", newPlayer.GetComponent<PlayerController>().Restart);
+        _room.OnMessage<string>("Restart", playerController.Restart);
     }
 
 
     private void CreateEnemy(string key, Player player) {
-        Vector3 enemyPosition = new Vector3(player.pX, player.pY, player.pZ);
-        var newEnemy = Instantiate(_enemy, enemyPosition, Quaternion.identity);
+        Vector3 enemyPosition = _spawnZones[_currentSpawnZone].GetNewPosition();
+        var newEnemy = Instantiate(_enemy, enemyPosition, _spawnZones[_currentSpawnZone].transform.rotation);
+        _currentSpawnZone = (_currentSpawnZone + 1) % _spawnZones.Length;
         newEnemy.Init(key, player);
         _enemies.Add(key, newEnemy);
+        player.OnRemove += newEnemy.Destroy;
     }
 
     private void RemoveEnemy(string key, Player player) {
         if (_enemies.ContainsKey(key)) {
             var enemy = _enemies[key];
-            Destroy(enemy);
+            Destroy(enemy.gameObject);
         }
     }
 
@@ -78,6 +85,10 @@ public class MultiplayerManager : ColyseusManager<MultiplayerManager> {
     }
 
     public void SendMessage(string key, string data) {
+        _room.Send(key, data);
+    }
+
+    public void SendMessage(string key, int data) {
         _room.Send(key, data);
     }
 

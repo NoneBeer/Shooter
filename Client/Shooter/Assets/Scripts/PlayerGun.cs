@@ -6,7 +6,7 @@ public class PlayerGun : Gun {
     [SerializeField] private float _bulletSpeed;
     [SerializeField] private float _shootDalay;
 
-    private float _lastShootTime = .2f;
+    private float _lastShootTime;
     public bool TryShoot(out ShootInfo info) {
         info = new ShootInfo();
         if (Time.time - _lastShootTime < _shootDalay) return false;

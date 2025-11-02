@@ -5,11 +5,16 @@ using UnityEngine;
 public class EnemyController : MonoBehaviour {
 
     [SerializeField] private EnemyCharacter _character;
-    [SerializeField] private EnemyGun _gun;
+    [SerializeField] private EnemyGun[] _gun;
     [SerializeField] private EnemyCharacter _enemy;
     private List<float> _receiveTimeInterval = new List<float>() { 0, 0, 0, 0, 0 };
     private float _lastReceiveTime = 0f;
     private Player _player;
+    private int _currentGunIndex;
+
+    private void Start() {
+        SwapEnemyGun();
+    }
 
     public void Init(string key, Player player) {
         _character.Init(key);
@@ -22,7 +27,7 @@ public class EnemyController : MonoBehaviour {
     public void Shoot(in ShootInfo info) {
         Vector3 velocity = new Vector3(info.dX, info.dY, info.dZ);
         Vector3 position = new Vector3(info.pX, info.pY, info.pZ);
-        _gun.Shoot(position, velocity);
+        _gun[_currentGunIndex].Shoot(position, velocity);
     }
 
     public void Destroy() {
@@ -56,6 +61,10 @@ public class EnemyController : MonoBehaviour {
 
         foreach (var dataChange in changes) {
             switch (dataChange.Field) {
+                case "gunId":
+                    _currentGunIndex = (byte)dataChange.Value;
+                    SwapEnemyGun();
+                    break;
                 case "loss":
                     MultiplayerManager.Instance._lossCounter.SetEnemyLoss((byte)dataChange.Value);
                     break;
@@ -92,5 +101,13 @@ public class EnemyController : MonoBehaviour {
             }
         }
         _enemy.SetMovement(position, velocity, AverageInterval);
+    }
+
+    internal void SwapEnemyGun() {
+        if (_currentGunIndex > _gun.Length) return;
+        if (_currentGunIndex < 0) return;
+        for (int i = 0; i < _gun.Length; i++) {
+            _gun[i].gameObject.SetActive(i == _currentGunIndex);
+        }
     }
 }

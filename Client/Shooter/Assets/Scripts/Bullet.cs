@@ -22,10 +22,12 @@ public class Bullet : MonoBehaviour {
         Destroy(gameObject);
     }
 
-    private void OnCollisionEnter(Collision collision) {
-        if (collision.collider.TryGetComponent(out EnemyCharacter enemy)) {
-            enemy.ApplyDamage(_damage);
+    private void OnTriggerEnter(Collider other) {
+        if (other.attachedRigidbody != null) {
+            if (other.attachedRigidbody.TryGetComponent(out EnemyCharacter enemy)) {
+                enemy.ApplyDamage(_damage);
+            }
         }
-        Destroy();
+        Destroy(gameObject);
     }
 }

@@ -62,7 +62,7 @@ public class PlayerCharacter : Character {
         if (!_checkGrounded.IsGrounded) return;
         if (Time.time - _jumpTime < _jumpDelay) return;
         _jumpTime = Time.time;
-        _rb.AddForce(Vector3.up * _jumpForce, ForceMode.Impulse);
+        _rb.AddForce(Vector3.up * _jumpForce, ForceMode.VelocityChange);
     }
 
     public void RotateHead(float value) {

@@ -1,20 +1,18 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour {
     [SerializeField] private float _restartDelay = 2f;
     [SerializeField] private float _mouseSensetivity = 2f;
+    [SerializeField] private PlayerGun _playerGun;
+    [SerializeField] private PlayerCharacter _player;
 
-    private PlayerCharacter _player;
-    private PlayerGun _playerGun;
     private MultiplayerManager _multiplayerManager;
     private bool _hold;
+    private SpawnZone _spawnZone;
 
     private void Start() {
-        _player = GetComponent<PlayerCharacter>();
-        _playerGun = GetComponent<PlayerGun>();
         _multiplayerManager = MultiplayerManager.Instance;
     }
 
@@ -43,6 +41,11 @@ public class PlayerController : MonoBehaviour {
         SendMove();
     }
 
+    public void SetPlayerGun(Gun playerGun, int gunIndex) {
+        _playerGun = (PlayerGun)playerGun;
+        _multiplayerManager.SendMessage("gunSwap", gunIndex);
+    }
+
     private void SendShoot(ref ShootInfo shootInfo) {
         shootInfo.key = _multiplayerManager.GetSessionId();
         string json = JsonUtility.ToJson(shootInfo);
@@ -66,19 +69,19 @@ public class PlayerController : MonoBehaviour {
     }
 
     public void Restart(string jsonRestartInfo) {
-        RestartInfo info = JsonUtility.FromJson<RestartInfo>(jsonRestartInfo);
         StartCoroutine(Hold());
-
-        _player.transform.position = new Vector3(info.x, 0, info.z);
+        Vector3 newPosition = _spawnZone.GetNewPosition();
+        _player.transform.position = newPosition;
+        _player.transform.rotation = _spawnZone.transform.rotation;
         _player.SetInput(0, 0, 0);
         Dictionary<string, object> data = new Dictionary<string, object>() {
-                { "pX", info.x},
+                { "pX", newPosition.x},
                 { "pY", 0},
-                { "pZ", info.z},
+                { "pZ", newPosition.z},
                 { "vX", 0},
                 { "vY", 0},
                 { "vZ", 0},
-                { "rX", 0},
+                { "rX", _player.transform.rotation.x},
                 { "rY", 0},
             };
         _multiplayerManager.SendMessage("move", data);
@@ -89,6 +92,10 @@ public class PlayerController : MonoBehaviour {
         _hold = true;
         yield return new WaitForSecondsRealtime(_restartDelay);
         _hold = false;
+    }
+
+    internal void SetSpawnZone(SpawnZone spawnZone) {
+        _spawnZone = spawnZone;
     }
 }
 

@@ -3,6 +3,9 @@ import { Schema, type, MapSchema } from "@colyseus/schema";
 
 export class Player extends Schema {
     @type("uint8")
+    gunId = 0;
+
+    @type("uint8")
     loss = 0;
 
     @type("int8")
@@ -69,7 +72,6 @@ export class State extends Schema {
         player.rX = data.rX;
         player.rY = data.rY;
     }
-
 }
 
 export class StateHandlerRoom extends Room<State> {
@@ -110,6 +112,10 @@ export class StateHandlerRoom extends Room<State> {
                 this.clients[i].send("Restart", message);
             }
         });
+
+        this.onMessage("gunSwap", (client, gunId) => {
+            this.state.players.get(client.sessionId).gunId = gunId;
+        })
     }
 
     onAuth(client, options, req) {
